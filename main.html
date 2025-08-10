@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Underwater GAN Architecture</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .architecture-overview {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .model-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .model-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .model-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .architecture-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e74c3c;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .flow-step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .step-number {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .layer-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .layer-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .layer-card:hover {
+            border-color: #3498db;
+            transform: scale(1.02);
+        }
+        
+        .layer-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .layer-specs {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .layer-specs li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .layer-specs li:last-child {
+            border-bottom: none;
+        }
+        
+        .spec-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .spec-value {
+            color: #3498db;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .training-components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .component-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .component-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .component-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .loss-functions {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .loss-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .loss-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+            text-align: center;
+        }
+        
+        .loss-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .loss-weight {
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .metrics-section {
+            background: #e8f5e8;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #27ae60;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #27ae60;
+        }
+        
+        .metric-name {
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        
+        .metric-description {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .flow-step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .layer-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌊 Underwater GAN Model Architecture</h1>
+        
+        <div class="architecture-overview">
+            <!-- Generator Architecture -->
+            <div class="model-section">
+                <h2><span class="icon">G</span>Generator Network</h2>
+                <p>U-Net style encoder-decoder architecture with skip connections for underwater image enhancement</p>
+                
+                <div class="layer-details">
+                    <div class="layer-card">
+                        <h3>🔽 Encoder (Downsampling)</h3>
+                        <ul class="layer-specs">
+                            <li><span class="spec-label">Input Channels:</span> <span class="spec-value">3 (RGB)</span></li>
+                            <li><span class="spec-label">Base Filters:</span> <span class="spec-value">64 (ngf)</span></li>
+                            <li><span class="spec-label">Layers:</span> <span class="spec-value">4 levels</span></li>
+                            <li><span class="spec-label">Filter Progression:</span> <span class="spec-value">64→128→256→512</span></li>
+                            <li><span class="spec-label">Activation:</span> <span class="spec-value">LeakyReLU</span></li>
+                            <li><span class="spec-label">Normalization:</span> <span class="spec-value">InstanceNorm2d</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="layer-card">
+                        <h3>🔄 Bottleneck (ResNet Blocks)</h3>
+                        <ul class="layer-specs">
+                            <li><span class="spec-label">Residual Blocks:</span> <span class="spec-value">6 blocks</span></li>
+                            <li><span class="spec-label">Channels:</span> <span class="spec-value">512</span></li>
+                            <li><span class="spec-label">Structure:</span> <span class="spec-value">Conv→Norm→ReLU→Conv→Norm</span></li>
+                            <li><span class="spec-label">Skip Connection:</span> <span class="spec-value">Residual</span></li>
+                            <li><span class="spec-label">Purpose:</span> <span class="spec-value">Feature refinement</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="layer-card">
+                        <h3>🔼 Decoder (Upsampling)</h3>
+                        <ul class="layer-specs">
+                            <li><span class="spec-label">Layers:</span> <span class="spec-value">4 levels</span></li>
+                            <li><span class="spec-label">Filter Progression:</span> <span class="spec-value">512→256→128→64</span></li>
+                            <li><span class="spec-label">Upsampling:</span> <span class="spec-value">ConvTranspose2d</span></li>
+                            <li><span class="spec-label">Skip Connections:</span> <span class="spec-value">U-Net style</span></li>
+                            <li><span class="spec-label">Output Channels:</span> <span class="spec-value">3 (RGB)</span></li>
+                            <li><span class="spec-label">Output Activation:</span> <span class="spec-value">Tanh</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Discriminator Architecture -->
+            <div class="model-section">
+                <h2><span class="icon">D</span>Discriminator Network</h2>
+                <p>PatchGAN discriminator for realistic texture discrimination</p>
+                
+                <div class="layer-details">
+                    <div class="layer-card">
+                        <h3>🔍 Convolutional Layers</h3>
+                        <ul class="layer-specs">
+                            <li><span class="spec-label">Input Channels:</span> <span class="spec-value">3 (RGB)</span></li>
+                            <li><span class="spec-label">Base Filters:</span> <span class="spec-value">64 (ndf)</span></li>
+                            <li><span class="spec-label">Layers:</span> <span class="spec-value">4 conv layers</span></li>
+                            <li><span class="spec-label">Filter Progression:</span> <span class="spec-value">64→128→256→512</span></li>
+                            <li><span class="spec-label">Kernel Size:</span> <span class="spec-value">4x4</span></li>
+                            <li><span class="spec-label">Stride:</span> <span class="spec-value">2 (downsampling)</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="layer-card">
+                        <h3>⚡ Activation & Normalization</h3>
+                        <ul class="layer-specs">
+                            <li><span class="spec-label">Activation:</span> <span class="spec-value">LeakyReLU(0.2)</span></li>
+                            <li><span class="spec-label">Normalization:</span> <span class="spec-value">InstanceNorm2d</span></li>
+                            <li><span class="spec-label">Output Layer:</span> <span class="spec-value">1x1 Conv</span></li>
+                            <li><span class="spec-label">Output Activation:</span> <span class="spec-value">None (logits)</span></li>
+                            <li><span class="spec-label">Patch Size:</span> <span class="spec-value">70x70</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Training Flow -->
+        <div class="architecture-flow">
+            <h2 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">🔄 Training Flow</h2>
+            
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Data Loading</div>
+                    <div class="step-description">Load degraded underwater images and clean ground truth pairs from dataset</div>
+                </div>
+            </div>
+            
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Generator Forward Pass</div>
+                    <div class="step-description">Generate enhanced images from degraded inputs using U-Net architecture</div>
+                </div>
+            </div>
+            
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Discriminator Training</div>
+                    <div class="step-description">Train discriminator to distinguish between real and generated images</div>
+                </div>
+            </div>
+            
+            <div class="flow-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="step-title">Generator Training</div>
+                    <div class="step-description">Train generator using adversarial, L1, and perceptual losses</div>
+                </div>
+            </div>
+            
+            <div class="flow-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <div class="step-title">Validation & Metrics</div>
+                    <div class="step-description">Evaluate model performance using PSNR, SSIM, UCIQE, and UIQM metrics</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loss Functions -->
+        <div class="loss-functions">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">📊 Loss Functions</h2>
+            <div class="loss-grid">
+                <div class="loss-item">
+                    <div class="loss-name">Adversarial Loss</div>
+                    <div class="loss-weight">Weight: 0.1</div>
+                </div>
+                <div class="loss-item">
+                    <div class="loss-name">L1 Loss</div>
+                    <div class="loss-weight">Weight: 100.0</div>
+                </div>
+                <div class="loss-item">
+                    <div class="loss-name">Perceptual Loss</div>
+                    <div class="loss-weight">Weight: 1.0</div>
+                </div>
+                <div class="loss-item">
+                    <div class="loss-name">Discriminator Loss</div>
+                    <div class="loss-weight">Real + Fake</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Training Components -->
+        <div class="training-components">
+            <div class="component-card">
+                <h3>🎯 Optimizer</h3>
+                <p>Adam Optimizer</p>
+                <p>Gen LR: 0.0002</p>
+                <p>Disc LR: 0.0005</p>
+                <p>Betas: (0.5, 0.999)</p>
+            </div>
+            
+            <div class="component-card">
+                <h3>📦 Batch Processing</h3>
+                <p>Batch Size: 2</p>
+                <p>Input Size: 256x256</p>
+                <p>Normalization: [-1, 1]</p>
+                <p>Augmentation: Synthetic</p>
+            </div>
+            
+            <div class="component-card">
+                <h3>💾 Checkpointing</h3>
+                <p>Save Every: 5 epochs</p>
+                <p>Model States</p>
+                <p>Optimizer States</p>
+                <p>Training History</p>
+            </div>
+            
+            <div class="component-card">
+                <h3>🔍 Validation</h3>
+                <p>Validate Every: 5 epochs</p>
+                <p>Samples: 50</p>
+                <p>Sample Images: 8</p>
+                <p>Real-time Plots</p>
+            </div>
+        </div>
+        
+        <!-- Evaluation Metrics -->
+        <div class="metrics-section">
+            <h2 style="color: #27ae60; margin-bottom: 20px;">📈 Evaluation Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-name">PSNR</div>
+                    <div class="metric-description">Peak Signal-to-Noise Ratio</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-name">SSIM</div>
+                    <div class="metric-description">Structural Similarity Index</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-name">MSE</div>
+                    <div class="metric-description">Mean Squared Error</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-name">MAE</div>
+                    <div class="metric-description">Mean Absolute Error</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-name">UCIQE</div>
+                    <div class="metric-description">Underwater Color Image Quality</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-name">UIQM</div>
+                    <div class="metric-description">Underwater Image Quality Measure</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dataset Information -->
+        <div class="model-section" style="margin-top: 30px;">
+            <h2><span class="icon">📁</span>Dataset Structure</h2>
+            <div class="layer-details">
+                <div class="layer-card">
+                    <h3>🗂️ Directory Structure</h3>
+                    <ul class="layer-specs">
+                        <li><span class="spec-label">Root Path:</span> <span class="spec-value">processed_dataset/</span></li>
+                        <li><span class="spec-label">Deep Sea:</span> <span class="spec-value">deep_sea/*.npy</span></li>
+                        <li><span class="spec-label">Greenish:</span> <span class="spec-value">greenish/*.npy</span></li>
+                        <li><span class="spec-label">Murky:</span> <span class="spec-value">murky/*.npy</span></li>
+                        <li><span class="spec-label">Format:</span> <span class="spec-value">NumPy arrays</span></li>
+                        <li><span class="spec-label">Enhancement:</span> <span class="spec-value">Synthetic pairs</span></li>
+                    </ul>
+                </div>
+                
+                <div class="layer-card">
+                    <h3>🔧 Data Processing</h3>
+                    <ul class="layer-specs">
+                        <li><span class="spec-label">Load Pairs:</span> <span class="spec-value">True</span></li>
+                        <li><span class="spec-label">Enhancement Mode:</span> <span class="spec-value">Synthetic</span></li>
+                        <li><span class="spec-label">Max Samples:</span> <span class="spec-value">All for training</span></li>
+                        <li><span class="spec-label">Validation Samples:</span> <span class="spec-value">50</span></li>
+                        <li><span class="spec-label">Shuffle:</span> <span class="spec-value">Training only</span></li>
+                        <li><span class="spec-label">Workers:</span> <span class="spec-value">0 (single thread)</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
